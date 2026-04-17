@@ -5,7 +5,9 @@ import { Modal } from './Modal';
 import { OrderForm } from './OrderForm';
 import { ConfirmationModal } from './ConfirmationModal';
 import { PlusIcon, PencilIcon, TrashIcon, EmailIcon } from './icons';
+import { PlusIcon, PencilIcon, TrashIcon, EmailIcon, PrinterIcon } from './icons';
 import { NotificationModal } from './NotificationModal.tsx';
+import { OrderInvoice } from './OrderInvoice';
 
 const StatusBadge: React.FC<{ status: OrderStatus }> = ({ status }) => {
   const colorMap: Record<OrderStatus, string> = {
@@ -28,6 +30,7 @@ export const OrderList: React.FC = () => {
   const { user } = state;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingOrder, setEditingOrder] = useState<WorkOrder | null>(null);
+  const [printingOrder, setPrintingOrder] = useState<WorkOrder | null>(null);
   const [confirmModalState, setConfirmModalState] = useState<{isOpen: boolean; idToDelete: string | null}>({isOpen: false, idToDelete: null});
   const [notificationModalState, setNotificationModalState] = useState<{isOpen: boolean; order: WorkOrder | null}>({isOpen: false, order: null});
 
@@ -39,6 +42,18 @@ export const OrderList: React.FC = () => {
   const handleCloseModal = () => {
     setEditingOrder(null);
     setIsModalOpen(false);
+  };
+
+  const handleOpenPrintModal = (order: WorkOrder) => {
+    setPrintingOrder(order);
+  };
+
+  const handleClosePrintModal = () => {
+    setPrintingOrder(null);
+  };
+
+  const handlePrint = () => {
+    window.print();
   };
 
   const handleSubmit = async (order: WorkOrder | Omit<WorkOrder, 'id'>) => {
@@ -170,6 +185,7 @@ export const OrderList: React.FC = () => {
                         <EmailIcon />
                     </button>
                   )}
+                  <button onClick={() => handleOpenPrintModal(order)} className="text-gray-600 hover:text-gray-900 p-1 rounded-full hover:bg-gray-100" title="Imprimir Factura"><PrinterIcon/></button>
                   <button onClick={() => handleOpenModal(order)} className="text-primary-600 hover:text-primary-900 p-1 rounded-full hover:bg-primary-100"><PencilIcon/></button>
                   {user?.role === 'admin' && (
                     <button onClick={() => handleRequestDelete(order.id)} className="text-red-600 hover:text-red-900 p-1 rounded-full hover:bg-red-100"><TrashIcon/></button>
@@ -182,6 +198,25 @@ export const OrderList: React.FC = () => {
       </div>
       <Modal isOpen={isModalOpen} onClose={handleCloseModal} title={editingOrder ? 'Editar Orden' : 'Nueva Orden de Trabajo'}>
         <OrderForm onSubmit={handleSubmit} onCancel={handleCloseModal} initialData={editingOrder} />
+      </Modal>
+
+      <Modal isOpen={!!printingOrder} onClose={handleClosePrintModal} title="Vista Previa de Factura" maxWidth="max-w-4xl">
+        <div className="flex justify-end mb-4 print:hidden">
+            <button 
+                onClick={handlePrint}
+                className="bg-primary-600 text-white px-4 py-2 rounded shadow hover:bg-primary-700 flex items-center gap-2"
+            >
+                <PrinterIcon />
+                Imprimir
+            </button>
+        </div>
+        {printingOrder && (
+            <OrderInvoice 
+                order={printingOrder} 
+                client={state.clients.find(c => c.id === printingOrder.clientId)} 
+                products={state.products}
+            />
+        )}
       </Modal>
       <ConfirmationModal
         isOpen={confirmModalState.isOpen}
