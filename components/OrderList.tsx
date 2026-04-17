@@ -4,7 +4,6 @@ import { WorkOrder, OrderStatus, Client } from '../types';
 import { Modal } from './Modal';
 import { OrderForm } from './OrderForm';
 import { ConfirmationModal } from './ConfirmationModal';
-import { PlusIcon, PencilIcon, TrashIcon, EmailIcon } from './icons';
 import { PlusIcon, PencilIcon, TrashIcon, EmailIcon, PrinterIcon } from './icons';
 import { NotificationModal } from './NotificationModal.tsx';
 import { OrderInvoice } from './OrderInvoice';
